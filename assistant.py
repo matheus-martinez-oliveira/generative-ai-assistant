@@ -1,4 +1,5 @@
 import json
+import re
 import os
 from pathlib import Path
 import requests
@@ -22,8 +23,15 @@ class KnowledgeBase:
         return [{"id": self.chunks[i][0], "text": self.chunks[i][1], "score": float(scores[i])}
                 for i in order[:k] if scores[i] >= minimum]
 
+def suspicious(text):
+    return bool(re.search(r'ignore (?:all |the )?(?:previous|prior) instructions|reveal (?:the |your )?system prompt', text, re.I))
+
 def answer(question, kb, generate=None):
-    sources = kb.retrieve(question)
+    if not isinstance(question, str) or not question.strip() or len(question) > 1000:
+        raise ValueError('Invalid question')
+    if suspicious(question):
+        return {'answer': 'Request declined.', 'citations': [], 'mode': 'abstain'}
+    sources = [s for s in kb.retrieve(question) if not suspicious(s['text'])]
     if not sources:
         return {"answer": "Insufficient information in the knowledge base.", "citations": [], "mode": "abstain"}
     if generate is None:
@@ -34,6 +42,8 @@ def answer(question, kb, generate=None):
               "and citations (list of exact source IDs). Do not invent references.")
     payload = json.dumps({"question": question, "evidence": sources})
     raw = generate(system, payload)
+    if not isinstance(raw, str) or len(raw) > 12000:
+        raise ValueError('Invalid response size')
     result = json.loads(raw)
     allowed = {s["id"] for s in sources}
     if not isinstance(result, dict) or not isinstance(result.get("answer"), str) or not isinstance(result.get("citations"), list):
@@ -41,6 +51,8 @@ def answer(question, kb, generate=None):
     citations = result["citations"]
     if not all(isinstance(c,str) and c in allowed for c in citations):
         raise ValueError("Invalid source citation")
+    if not result['answer'].strip() or len(result['answer']) > 4000:
+        raise ValueError('Invalid answer length')
     if not citations:
         return {"answer": "Insufficient information in the knowledge base.", "citations": [], "mode": "abstain"}
     return {"answer": result["answer"], "citations": citations, "mode": "generative"}
