@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pip check
+      - run: python -m unittest discover -s tests -v
+      - run: |
+          mkdir -p outputs
+          python evaluate.py > outputs/evaluation.json
+          cat outputs/evaluation.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: retrieval-evaluation
+          path: outputs/
