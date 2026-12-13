@@ -1,0 +1,43 @@
+{
+  "run": 49049918814,
+  "unit_tests_passed": 6,
+  "accuracy": 1,
+  "cases": [
+    {
+      "question": "How many paid vacation days?",
+      "expected": "leave.md:1",
+      "actual": "leave.md:1",
+      "correct": true
+    },
+    {
+      "question": "Where report suspected phishing?",
+      "expected": "security.md:1",
+      "actual": "security.md:1",
+      "correct": true
+    },
+    {
+      "question": "When submit expense claims?",
+      "expected": "expenses.md:1",
+      "actual": "expenses.md:1",
+      "correct": true
+    },
+    {
+      "question": "How many remote work days?",
+      "expected": "remote.md:1",
+      "actual": "remote.md:1",
+      "correct": true
+    },
+    {
+      "question": "What is the capital of Mars?",
+      "expected": null,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "question": "Explain quantum entanglement",
+      "expected": null,
+      "actual": null,
+      "correct": true
+    }
+  ]
+}
